@@ -1,0 +1,34 @@
+version: '3.8'
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2019-latest
+    environment:
+      SA_PASSWORD: "Your_password123"
+      ACCEPT_EULA: "Y"
+    ports: ["1433:1433"]
+    volumes:
+      - mssql-data:/var/opt/mssql
+  userservice:
+    build: ./UserService
+    depends_on: [mssql]
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=mssql,1433;Database=UserDb;User Id=sa;Password=Your_password123;
+    ports:
+      - "5001:80"
+  productservice:
+    build: ./ProductService
+    depends_on: [mssql]
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=mssql,1433;Database=ProductDb;User Id=sa;Password=Your_password123;
+    ports:
+      - "5003:80"
+  orderservice:
+    build: ./OrderService
+    depends_on: [mssql, userservice, productservice]
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=mssql,1433;Database=OrderDb;User Id=sa;Password=Your_password123;
+    ports:
+      - "5002:80"
+
+volumes:
+  mssql-data:
